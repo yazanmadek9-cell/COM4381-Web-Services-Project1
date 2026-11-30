@@ -1,0 +1,251 @@
+{
+  "info": {
+    "_postman_id": "7d87b7f1-1d36-4c4b-9a8f-202620260001",
+    "name": "Open-Meteo — Weather Explorer",
+    "description": "COM4381 Project 1. First run the Geocoding request; its test script stores latitude and longitude for the Forecast request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "latitude",
+      "value": "31.90"
+    },
+    {
+      "key": "longitude",
+      "value": "35.20"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 — Geocoding: Search Ramallah",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://geocoding-api.open-meteo.com/v1/search?name=Ramallah&count=10&language=en&format=json",
+          "protocol": "https",
+          "host": [
+            "geocoding-api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "Ramallah"
+            },
+            {
+              "key": "count",
+              "value": "10"
+            },
+            {
+              "key": "language",
+              "value": "en"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "description": "GET the Geocoding resource. The response contains matching places and coordinates."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Geocoding request returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Response contains at least one location', function () { pm.expect(body.results).to.be.an('array').that.is.not.empty; });",
+              "if (body.results && body.results.length > 0) {",
+              "  pm.collectionVariables.set('latitude', body.results[0].latitude);",
+              "  pm.collectionVariables.set('longitude', body.results[0].longitude);",
+              "  console.log('Selected coordinates:', body.results[0].latitude, body.results[0].longitude);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — Forecast: Current + Hourly + 7 Days",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.open-meteo.com/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max&temperature_unit=celsius&wind_speed_unit=kmh&precipitation_unit=mm&timezone=auto&forecast_days=7",
+          "protocol": "https",
+          "host": [
+            "api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "forecast"
+          ],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "{{latitude}}"
+            },
+            {
+              "key": "longitude",
+              "value": "{{longitude}}"
+            },
+            {
+              "key": "current",
+              "value": "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day"
+            },
+            {
+              "key": "hourly",
+              "value": "temperature_2m,precipitation_probability,weather_code"
+            },
+            {
+              "key": "daily",
+              "value": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max"
+            },
+            {
+              "key": "temperature_unit",
+              "value": "celsius"
+            },
+            {
+              "key": "wind_speed_unit",
+              "value": "kmh"
+            },
+            {
+              "key": "precipitation_unit",
+              "value": "mm"
+            },
+            {
+              "key": "timezone",
+              "value": "auto"
+            },
+            {
+              "key": "forecast_days",
+              "value": "7"
+            }
+          ]
+        },
+        "description": "GET the Forecast resource using coordinates stored by the Geocoding request. Daily variables require timezone, so timezone=auto is included."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Forecast request returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Response contains current, hourly and daily data', function () {",
+              "  pm.expect(body).to.have.property('current');",
+              "  pm.expect(body).to.have.property('hourly');",
+              "  pm.expect(body).to.have.property('daily');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — Forecast: Same resource as CSV",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/csv"
+          }
+        ],
+        "url": {
+          "raw": "https://api.open-meteo.com/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max&temperature_unit=celsius&wind_speed_unit=kmh&precipitation_unit=mm&timezone=auto&forecast_days=7&format=csv",
+          "protocol": "https",
+          "host": [
+            "api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "forecast"
+          ],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "{{latitude}}"
+            },
+            {
+              "key": "longitude",
+              "value": "{{longitude}}"
+            },
+            {
+              "key": "current",
+              "value": "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day"
+            },
+            {
+              "key": "hourly",
+              "value": "temperature_2m,precipitation_probability,weather_code"
+            },
+            {
+              "key": "daily",
+              "value": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max"
+            },
+            {
+              "key": "temperature_unit",
+              "value": "celsius"
+            },
+            {
+              "key": "wind_speed_unit",
+              "value": "kmh"
+            },
+            {
+              "key": "precipitation_unit",
+              "value": "mm"
+            },
+            {
+              "key": "timezone",
+              "value": "auto"
+            },
+            {
+              "key": "forecast_days",
+              "value": "7"
+            },
+            {
+              "key": "format",
+              "value": "csv"
+            }
+          ]
+        },
+        "description": "Same forecast resource and inputs, with format=csv to request an alternative representation from the API itself (not the app export)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CSV response returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('CSV includes requested weather column', function () { pm.expect(pm.response.text()).to.include('temperature_2m'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
